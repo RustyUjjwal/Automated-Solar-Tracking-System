@@ -1,0 +1,184 @@
+{
+  "id": "Automated-Solar-Tracking-System",
+  "title": "Automated Solar Tracking System",
+  "category": "Embedded & IoT",
+  "status": "Hardware Tested",
+  "year": "2025",
+  "context": "Embedded Systems Build",
+  "organization": "Personal Hardware Lab",
+  "featured": false,
+  "repoUrl": "https://github.com/RustyUjjwal/Automated-Solar-Tracking-System",
+  "image": "./cover.jpg",
+  "imageAlt": "Dual-axis automated solar tracking prototype with a compact monocrystalline solar panel mounted on brushed aluminum brackets, two servo motors, four corner LDR sensor tubes, and an Arduino enclosure in sunlight",
+  "gallery": [
+    {
+      "src": "./cover.jpg",
+      "alt": "Dual-axis automated solar tracking prototype with monocrystalline solar panel, brushed aluminum brackets, servo motors, and LDR sensor tubes in sunlight",
+      "label": "Full Prototype",
+      "caption": "Dual-axis solar tracking assembly oriented toward peak irradiance with corner LDR shadow baffles and pan-tilt servo mounts."
+    },
+    {
+      "src": "./ldr_detail.jpg",
+      "alt": "Close-up macro photo of four cylindrical shadow-baffle tubes housing GL5539 LDR photoresistors on a brushed aluminum quadrant bracket above an MG995 servo",
+      "label": "LDR Sensor Head",
+      "caption": "Close-up of the four-quadrant GL5539 LDR sensor head with cross-divider baffles rejecting stray off-axis glare above the MG995 servo."
+    },
+    {
+      "src": "./bench_wiring.jpg",
+      "alt": "Overhead workbench photo of Arduino UNO R3 wired to pan and tilt servo motors and four 10kOhm LDR voltage divider pairs on green perfboard with multimeter reading 4.89 V",
+      "label": "Arduino Wiring",
+      "caption": "Bench checkout verifying the 4.89 V rail, ATmega328P PWM control lines to Pan/Tilt servos, and 4× 10 kΩ LDR divider perfboard."
+    }
+  ],
+  "summary": "Designed and built an Arduino-based dual-axis solar tracker using four corner LDR sensors and servo actuators to keep a photovoltaic panel aligned with peak irradiance throughout the day.",
+  "challenge": "Static solar panels lose significant energy capture as solar azimuth and elevation shift across the day, while overly sensitive sensor loops cause servo jitter and wasted power.",
+  "architecture": "Paired four GL5539 LDR photoresistors in 10 kΩ voltage dividers arranged in quadrants with an Arduino (ATmega328P) reading differential east-west and north-south light error. Added deadband thresholds before driving dual MG995/SG90 servo axes to lock alignment smoothly.",
+  "validation": "Bench and outdoor testing demonstrated over 25% higher energy capture compared to a fixed static panel, with published single-axis and dual-axis schematics, BOM, and code.",
+  "outcome": "Built working prototype and published complete component list, wiring guide, and dual-axis tracking firmware on GitHub.",
+  "specs": [
+    { "label": "Controller", "value": "Arduino UNO / Nano (ATmega328P)" },
+    { "label": "Actuators", "value": "Dual Servo Axes (MG995 / SG90)" },
+    { "label": "Sensing Array", "value": "4× GL5539 LDR + 10 kΩ Dividers" },
+    { "label": "Captured Gain", "value": "> 25% vs Fixed Static Panel" },
+    { "label": "Control Loop", "value": "Differential Quadrant + Deadband" },
+    { "label": "Optional Add-ons", "value": "16×2 I²C LCD · DHT11 · Rain Sensor" }
+  ],
+  "tools": ["Arduino", "C / C++", "Servo Control", "Embedded Systems"],
+  "standards": ["Single & Dual-Axis Docs", "Open Hardware BOM"],
+  "blockDiagram": {
+    "stackupNote": "Dual-Axis Control Loop · 4× LDR Quadrant Sensing · 2-Axis Servo Drive",
+    "nodes": [
+      {
+        "id": "ldr",
+        "label": "4× LDR Quadrant Array",
+        "sublabel": "GL5539 + 10 kΩ Dividers",
+        "domain": "analog",
+        "x": 40,
+        "y": 65,
+        "w": 220,
+        "h": 92,
+        "detail": "Four corner light-dependent resistors separated by shadow fins produce differential analog voltages proportional to solar offset."
+      },
+      {
+        "id": "pv",
+        "label": "PV Solar Panel (10–20 W)",
+        "sublabel": "Energy Harvest Load",
+        "domain": "power",
+        "x": 40,
+        "y": 265,
+        "w": 220,
+        "h": 92,
+        "detail": "Monocrystalline panel oriented perpendicular to incident sunlight by the pan-tilt aluminum bracket."
+      },
+      {
+        "id": "mcu",
+        "label": "Arduino ATmega328P",
+        "sublabel": "ADC Diff + Deadband PID",
+        "domain": "digital",
+        "x": 375,
+        "y": 165,
+        "w": 225,
+        "h": 96,
+        "detail": "Samples four analog channels, rejects cloud flicker with a deadband threshold, and computes azimuth/elevation PWM commands."
+      },
+      {
+        "id": "servo",
+        "label": "Dual Servo Actuators",
+        "sublabel": "MG995 Azimuth & Tilt",
+        "domain": "power",
+        "x": 705,
+        "y": 65,
+        "w": 245,
+        "h": 92,
+        "detail": "High-torque metal-gear servos driving the brushed aluminum bracket smoothly across daily sun angles."
+      },
+      {
+        "id": "ui",
+        "label": "I²C LCD & Env Sensors",
+        "sublabel": "Angle · DHT11 · Rain",
+        "domain": "io",
+        "x": 705,
+        "y": 265,
+        "w": 245,
+        "h": 92,
+        "detail": "Optional 16×2 I²C status display paired with ambient temperature/humidity and rain stow protection."
+      }
+    ],
+    "edges": [
+      { "from": "ldr", "to": "mcu", "label": "A0–A3 Analog", "kind": "signal" },
+      { "from": "mcu", "to": "servo", "label": "2× 50 Hz PWM", "kind": "power" },
+      { "from": "mcu", "to": "ui", "label": "I²C + GPIO", "kind": "signal" },
+      { "from": "pv", "to": "mcu", "label": "Panel V/I Monitor", "kind": "power" }
+    ]
+  },
+  "stackup": {
+    "totalThickness": "1.60 mm (Shield / Proto)",
+    "finish": "HASL / Breadboard-Ready",
+    "impedanceTarget": "Standard DC / 50 Hz PWM",
+    "layers": [
+      {
+        "name": "L1 Top",
+        "kind": "copper",
+        "material": "1 oz Copper",
+        "thickness": "0.035 mm",
+        "role": "LDR divider taps, ATmega328P headers & I²C pull-ups"
+      },
+      {
+        "name": "Core",
+        "kind": "dielectric",
+        "material": "FR-4 Substrate",
+        "thickness": "1.530 mm",
+        "role": "Mechanical rigidity inside outdoor weather enclosure"
+      },
+      {
+        "name": "L2 Bottom",
+        "kind": "copper",
+        "material": "1 oz Copper",
+        "thickness": "0.035 mm",
+        "role": "High-current servo ground return & power distribution"
+      }
+    ],
+    "bom": [
+      {
+        "designator": "U1",
+        "mpn": "ATmega328P (UNO/Nano)",
+        "pkg": "Module",
+        "role": "Quadrant Control MCU",
+        "qty": 1,
+        "unitInr": 450
+      },
+      {
+        "designator": "M1–M2",
+        "mpn": "MG995 Servo",
+        "pkg": "Standard",
+        "role": "Azimuth & Elevation Actuators",
+        "qty": 2,
+        "unitInr": 350
+      },
+      {
+        "designator": "R1–R4",
+        "mpn": "GL5539 LDR",
+        "pkg": "THT 5mm",
+        "role": "Quadrant Irradiance Sensors",
+        "qty": 4,
+        "unitInr": 20
+      },
+      {
+        "designator": "R5–R8",
+        "mpn": "10kΩ 1/4W 1%",
+        "pkg": "THT",
+        "role": "Divider Bias Resistors",
+        "qty": 4,
+        "unitInr": 2
+      },
+      {
+        "designator": "LCD1",
+        "mpn": "1602 I2C LCD",
+        "pkg": "Module",
+        "role": "Optional Telemetry Readout",
+        "qty": 1,
+        "unitInr": 220
+      }
+    ]
+  }
+}
