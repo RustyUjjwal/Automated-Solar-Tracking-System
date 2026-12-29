@@ -8,23 +8,23 @@
   "organization": "Personal Hardware Lab",
   "featured": false,
   "repoUrl": "https://github.com/RustyUjjwal/Automated-Solar-Tracking-System",
-  "image": "./cover.jpg",
+  "image": "../figures/cover.jpg",
   "imageAlt": "Dual-axis automated solar tracking prototype with a compact monocrystalline solar panel mounted on brushed aluminum brackets, two servo motors, four corner LDR sensor tubes, and an Arduino enclosure in sunlight",
   "gallery": [
     {
-      "src": "./cover.jpg",
+      "src": "../figures/cover.jpg",
       "alt": "Dual-axis automated solar tracking prototype with monocrystalline solar panel, brushed aluminum brackets, servo motors, and LDR sensor tubes in sunlight",
       "label": "Full Prototype",
       "caption": "Dual-axis solar tracking assembly oriented toward peak irradiance with corner LDR shadow baffles and pan-tilt servo mounts."
     },
     {
-      "src": "./ldr_detail.jpg",
+      "src": "../figures/ldr_detail.jpg",
       "alt": "Close-up macro photo of four cylindrical shadow-baffle tubes housing GL5539 LDR photoresistors on a brushed aluminum quadrant bracket above an MG995 servo",
       "label": "LDR Sensor Head",
       "caption": "Close-up of the four-quadrant GL5539 LDR sensor head with cross-divider baffles rejecting stray off-axis glare above the MG995 servo."
     },
     {
-      "src": "./bench_wiring.jpg",
+      "src": "../figures/bench_wiring.jpg",
       "alt": "Overhead workbench photo of Arduino UNO R3 wired to pan and tilt servo motors and four 10kOhm LDR voltage divider pairs on green perfboard with multimeter reading 4.89 V",
       "label": "Arduino Wiring",
       "caption": "Bench checkout verifying the 4.89 V rail, ATmega328P PWM control lines to Pan/Tilt servos, and 4× 10 kΩ LDR divider perfboard."
