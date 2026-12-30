@@ -1,11 +1,14 @@
 #include <Servo.h>
 #include <LiquidCrystal.h>
-#include <DHT.h>
 
 #define TRACKING_MODE 2
 #define ENABLE_LCD true
 #define ENABLE_TEMP false
 #define DEBUG_MODE true
+
+#if ENABLE_TEMP
+#include <DHT.h>
+#endif
 
 #define LDR_TOP_LEFT A0
 #define LDR_TOP_RIGHT A1
@@ -31,10 +34,10 @@
 #define UPDATE_INTERVAL 500
 #define MOVEMENT_DELAY 100
 
-#define HORIZONTAL_MIN 0
-#define HORIZONTAL_MAX 180
-#define VERTICAL_MIN 0
-#define VERTICAL_MAX 180
+#define HORIZONTAL_MIN 20
+#define HORIZONTAL_MAX 160
+#define VERTICAL_MIN 30
+#define VERTICAL_MAX 150
 
 #define MAX_CONTINUOUS_MOVES 50
 #define NIGHT_MODE_THRESHOLD 50
@@ -47,6 +50,7 @@ int verticalPos = 90;
 
 bool systemActive = true;
 bool manualMode = false;
+bool userStopped = false;  // set by STOP, cleared by START
 bool emergencyStop = false;
 bool isTracking = false;
 unsigned long lastUpdate = 0;
@@ -125,7 +129,7 @@ void loop() {
     
     checkDayNightMode();
     
-    if (systemActive && !manualMode && !emergencyStop) {
+    if (systemActive && !userStopped && !manualMode && !emergencyStop) {
       performTracking();
     }
     
@@ -155,7 +159,7 @@ void sendJSONData() {
   json += "\"temp\":0,";
   #endif
   
-  json += "\"active\":" + String(systemActive ? "true" : "false") + ",";
+  json += "\"active\":" + String(systemActive && !userStopped ? "true" : "false") + ",";
   json += "\"manual\":" + String(manualMode ? "true" : "false") + ",";
   json += "\"tracking\":" + String(isTracking ? "true" : "false");
   json += "}";
@@ -166,8 +170,14 @@ void sendJSONData() {
 void readSensors() {
     ldrReadings[0] = analogRead(LDR_TOP_LEFT);
     ldrReadings[1] = analogRead(LDR_TOP_RIGHT);
-    ldrReadings[2] = analogRead(LDR_BOTTOM_LEFT);
-    ldrReadings[3] = analogRead(LDR_BOTTOM_RIGHT);
+    if (TRACKING_MODE == 2) {
+      ldrReadings[2] = analogRead(LDR_BOTTOM_LEFT);
+      ldrReadings[3] = analogRead(LDR_BOTTOM_RIGHT);
+    } else {
+      // Single axis uses only A0 and A1
+      ldrReadings[2] = ldrReadings[0];
+      ldrReadings[3] = ldrReadings[1];
+    }
     
     avgTop = (ldrReadings[0] + ldrReadings[1]) / 2;
     avgBottom = (ldrReadings[2] + ldrReadings[3]) / 2;
@@ -215,6 +225,7 @@ void performTracking() {
       horizontalPos += SERVO_STEP;
       moved = true;
     }
+    horizontalPos = constrain(horizontalPos, HORIZONTAL_MIN, HORIZONTAL_MAX);
     if (moved) horizontalServo.write(horizontalPos);
   }
   
@@ -228,6 +239,7 @@ void performTracking() {
         verticalPos -= SERVO_STEP;
         moved = true;
       }
+      verticalPos = constrain(verticalPos, VERTICAL_MIN, VERTICAL_MAX);
       if (moved) verticalServo.write(verticalPos);
     }
   }
@@ -271,8 +283,9 @@ void updateLCD() {
     lcd.print(verticalPos);
   }
   
-  lcd.setCursor(12, 0);
-  if (!systemActive) lcd.print(F("SLEEP"));
+  lcd.setCursor(11, 0);
+  if (userStopped) lcd.print(F("STOP"));
+  else if (!systemActive) lcd.print(F("SLEEP"));
   else if (manualMode) lcd.print(F("MAN"));
   else if (isTracking) lcd.print(F("TRACK"));
   else lcd.print(F("AUTO"));
@@ -317,9 +330,11 @@ void handleSerialCommands() {
     manualMode = true;
   }
   else if (command == F("STOP")) {
-    systemActive = false;
+    userStopped = true;
+    isTracking = false;
   }
   else if (command == F("START")) {
+    userStopped = false;
     systemActive = true;
     manualMode = false;
   }
