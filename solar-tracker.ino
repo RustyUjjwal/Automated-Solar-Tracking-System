@@ -5,10 +5,6 @@
 #define ENABLE_LCD true
 #define DEBUG_MODE true
 
-#if ENABLE_TEMP
-#include <DHT.h>
-#endif
-
 #define LDR_TOP_LEFT A0
 #define LDR_TOP_RIGHT A1
 #define LDR_BOTTOM_LEFT A2
@@ -87,11 +83,7 @@ void setup() {
   delay(2000);
   lcd.clear();
   #endif
-  
-  #if ENABLE_TEMP
-  dht.begin();
-  #endif
-  
+
   delay(1000);
   lastUpdate = millis();
 }
@@ -113,11 +105,7 @@ void loop() {
   
   if (millis() - lastUpdate >= UPDATE_INTERVAL) {
     readSensors();
-    
-    #if ENABLE_TEMP
-    readTemperature();
-    #endif
-    
+
     checkDayNightMode();
     
     if (systemActive && !userStopped && !manualMode && !emergencyStop) {
@@ -144,11 +132,7 @@ void sendJSONData() {
   json += "\"ldr_bl\":" + String(ldrReadings[2]) + ",";
   json += "\"ldr_br\":" + String(ldrReadings[3]) + ",";
   
-  #if ENABLE_TEMP
-  json += "\"temp\":" + String(temperature) + ",";
-  #else
   json += "\"temp\":0,";
-  #endif
   
   json += "\"active\":" + String(systemActive && !userStopped ? "true" : "false") + ",";
   json += "\"manual\":" + String(manualMode ? "true" : "false") + ",";
@@ -175,17 +159,6 @@ void readSensors() {
     avgLeft = (ldrReadings[0] + ldrReadings[2]) / 2;
     avgRight = (ldrReadings[1] + ldrReadings[3]) / 2;
 }
-
-#if ENABLE_TEMP
-void readTemperature() {
-  temperature = dht.readTemperature();
-  humidity = dht.readHumidity();
-  if (isnan(temperature) || isnan(humidity)) {
-    temperature = 0;
-    humidity = 0;
-  }
-}
-#endif
 
 void checkDayNightMode() {
   int totalLight = ldrReadings[0] + ldrReadings[1] + ldrReadings[2] + ldrReadings[3];
