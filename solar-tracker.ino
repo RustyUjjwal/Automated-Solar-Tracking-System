@@ -3,7 +3,6 @@
 
 #define TRACKING_MODE 2
 #define ENABLE_LCD true
-#define ENABLE_TEMP false
 #define DEBUG_MODE true
 
 #if ENABLE_TEMP
@@ -26,8 +25,6 @@
 #define LCD_D5 4
 #define LCD_D6 3
 #define LCD_D7 2
-
-#define DHT_PIN 7
 
 #define TOLERANCE 25
 #define SERVO_STEP 2
@@ -62,12 +59,6 @@ int avgTop, avgBottom, avgLeft, avgRight;
 
 #if ENABLE_LCD
 LiquidCrystal lcd(LCD_RS, LCD_ENABLE, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
-#endif
-
-#if ENABLE_TEMP
-DHT dht(DHT_PIN, DHT11);
-float temperature = 0;
-float humidity = 0;
 #endif
 
 void setup() {
