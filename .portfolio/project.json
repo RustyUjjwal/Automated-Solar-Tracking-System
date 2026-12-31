@@ -1,13 +1,13 @@
 {
   "id": "Automated-Solar-Tracking-System",
   "title": "Automated Solar Tracking System",
-  "category": "Embedded Systems",
-  "status": "Prototype (USB Web Serial)",
+  "category": "Embedded & IoT",
+  "status": "Hardware Tested",
   "year": "2025",
   "context": "Embedded Systems Build",
   "organization": "Personal Hardware Lab",
   "featured": false,
-  "repoUrl": "https://github.com/RustyUjjwal/iot-automated-solar-tracking",
+  "repoUrl": "https://github.com/RustyUjjwal/Automated-Solar-Tracking-System",
   "image": "../figures/deviceworking.webp",
   "imageAlt": "Dual-axis automated solar tracking mechanical diagram showing pan-tilt servo axes, 4-quadrant LDR shadow baffle, and 90/45 degree night rest orientation",
   "gallery": [
