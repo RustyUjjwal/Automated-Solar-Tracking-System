@@ -1,281 +1,603 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Automated Solar Tracking System Dashboard</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automated Solar Tracking System Dashboard</title>
+  <meta name="description" content="Real-time dual-axis solar tracking telemetry dashboard with dark and light themes, historical charts, LDR quadrant balance, and Web Serial Arduino controls.">
+  <meta property="og:title" content="Automated Solar Tracking System Dashboard">
+  <meta property="og:description" content="Real-time dual-axis solar tracking telemetry dashboard with dark and light themes, historical charts, LDR quadrant balance, and Web Serial Arduino controls.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem('solar-dash-theme');
+      document.documentElement.setAttribute('data-theme', saved || 'dark');
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-    <header class="dashboard-header">
-        <div class="container">
-            <div class="header-content">
-                <h1><i class="material-icons">solar_power</i> Automated Solar Tracking System Dashboard</h1>
-                <div class="header-controls" style="display: flex; gap: 10px; align-items: center;">
-                   <!-- Theme Toggle Button -->
-                   <button class="btn btn--secondary" id="themeToggleBtn" aria-label="Toggle dark mode">
-                       <i class="material-icons">brightness_4</i>
-                   </button>
-                   <button class="btn btn--primary" id="connectBtn">
-                       <i class="material-icons">power</i> Connect to Device
-                   </button>
-                   <div class="system-status" id="systemStatus">
-                       <div class="status-indicator" id="statusIndicator"></div>
-                       <span id="statusText">System Offline</span>
-                   </div>
-               </div>
-            </div>
+  <!-- Top Header Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
         </div>
-    </header>
+        <div class="brand-text">
+          <h1 class="brand-title">Solar Tracking Telemetry Dashboard</h1>
+          <div class="brand-sub">
+            <span>Dual-Axis Arduino Controller</span>
+            <span aria-hidden="true">·</span>
+            <span class="status-label" id="headerStatus" data-tone="danger">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="headerStatusText">OFFLINE</span>
+            </span>
+          </div>
+        </div>
+      </div>
 
-    <div class="container">
-        <section class="metrics-section">
-            <h2><i class="material-icons">speed</i> Real-Time Metrics</h2>
-            <div class="metrics-grid">
-                <div class="metric-card">
-                    <h3><i class="material-icons">visibility</i> LDR Sensors</h3>
-                    <div class="sensor-grid">
-                        <div class="sensor-item">
-                            <span class="sensor-label">Top-Left</span>
-                            <div class="sensor-value" id="ldrTopLeft">850</div>
-                            <div class="sensor-bar">
-                                <div class="sensor-fill" style="width: 85%"></div>
-                            </div>
-                        </div>
-                        <div class="sensor-item">
-                            <span class="sensor-label">Top-Right</span>
-                            <div class="sensor-value" id="ldrTopRight">720</div>
-                            <div class="sensor-bar">
-                                <div class="sensor-fill" style="width: 72%"></div>
-                            </div>
-                        </div>
-                        <div class="sensor-item">
-                            <span class="sensor-label">Bottom-Left</span>
-                            <div class="sensor-value" id="ldrBottomLeft">680</div>
-                            <div class="sensor-bar">
-                                <div class="sensor-fill" style="width: 68%"></div>
-                            </div>
-                        </div>
-                        <div class="sensor-item">
-                            <span class="sensor-label">Bottom-Right</span>
-                            <div class="sensor-value" id="ldrBottomRight">790</div>
-                            <div class="sensor-bar">
-                                <div class="sensor-fill" style="width: 79%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="metric-card">
-                    <h3><i class="material-icons">explore</i> Panel Position</h3>
-                    <div class="position-display">
-                        <div class="angle-item">
-                            <span class="angle-label">Azimuth</span>
-                            <div class="angle-value" id="azimuthValue">165°</div>
-                        </div>
-                        <div class="angle-item">
-                            <span class="angle-label">Elevation</span>
-                            <div class="angle-value" id="elevationValue">45°</div>
-                        </div>
-                        <div class="panel-visual" id="panelVisual">
-                            <div class="panel-icon" style="transform: rotate(165deg)">
-                                <i class="material-icons">solar_power</i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="metric-card">
-                    <h3><i class="material-icons">bolt</i> Power Output</h3>
-                    <div class="power-metrics">
-                        <div class="power-item">
-                            <span class="power-label">Voltage</span>
-                            <div class="power-value" id="voltageValue">12.4V</div>
-                        </div>
-                        <div class="power-item">
-                            <span class="power-label">Current</span>
-                            <div class="power-value" id="currentValue">2.8A</div>
-                        </div>
-                        <div class="power-item">
-                            <span class="power-label">Power</span>
-                            <div class="power-value highlight" id="powerValue">34.7W</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="metric-card">
-                    <h3><i class="material-icons">thermostat</i> Environment</h3>
-                    <div class="env-metrics">
-                        <div class="env-item">
-                            <i class="material-icons">thermostat</i>
-                            <span class="env-label">Temperature</span>
-                            <div class="env-value" id="temperatureValue">28.5°C</div>
-                        </div>
-                        <div class="env-item">
-                            <i class="material-icons">wb_sunny</i>
-                            <span class="env-label">Light Intensity</span>
-                            <div class="env-value" id="lightIntensityValue">750 lux</div>
-                        </div>
-                        <div class="env-item">
-                            <i class="material-icons">percent</i>
-                            <span class="env-label">Efficiency</span>
-                            <div class="env-value efficiency" id="efficiencyValue">87%</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="controls-section">
-            <h2><i class="material-icons">tune</i> System Controls</h2>
-            <div class="controls-grid">
-                <div class="control-card">
-                    <h3>Tracking Mode</h3>
-                    <div class="mode-toggle">
-                        <button class="mode-btn active" id="autoModeBtn">
-                            <i class="material-icons">smart_toy</i> Automatic
-                        </button>
-                        <button class="mode-btn" id="manualModeBtn">
-                            <i class="material-icons">pan_tool</i> Manual
-                        </button>
-                    </div>
-                </div>
-
-                <div class="control-card" id="manualControls">
-                    <h3>Manual Control</h3>
-                    <div class="slider-controls">
-                        <div class="slider-item">
-                            <label>Azimuth: <span id="azimuthSliderValue">165°</span></label>
-                            <input type="range" id="azimuthSlider" min="0" max="180" value="165" class="slider">
-                        </div>
-                        <div class="slider-item">
-                            <label>Elevation: <span id="elevationSliderValue">45°</span></label>
-                            <input type="range" id="elevationSlider" min="0" max="90" value="45" class="slider">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="control-card">
-                    <h3>System Actions</h3>
-                    <div class="action-buttons">
-                        <button class="btn btn--primary" id="powerToggle">
-                            <i class="material-icons">power_settings_new</i> System Power
-                        </button>
-                        <button class="btn btn--secondary" id="calibrateBtn">
-                            <i class="material-icons">my_location</i> Calibrate
-                        </button>
-                        <button class="btn emergency-btn" id="emergencyStop">
-                            <i class="material-icons">stop</i> Emergency Stop
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="charts-section">
-            <h2><i class="material-icons">timeline</i> Historical Data</h2>
-            <div class="charts-grid">
-                <div class="chart-card">
-                    <h3>Power Output (24h)</h3>
-                    <div class="chart-container" style="position: relative; height: 300px;">
-                        <canvas id="powerChart"></canvas>
-                    </div>
-                </div>
-                <div class="chart-card">
-                    <h3>Panel Tracking Angles</h3>
-                    <div class="chart-container" style="position: relative; height: 300px;">
-                        <canvas id="anglesChart"></canvas>
-                    </div>
-                </div>
-                <div class="chart-card">
-                    <h3>LDR Sensors Comparison</h3>
-                    <div class="chart-container" style="position: relative; height: 300px;">
-                        <canvas id="ldrChart"></canvas>
-                    </div>
-                </div>
-                <div class="chart-card">
-                    <h3>Efficiency Tracking</h3>
-                    <div class="chart-container" style="position: relative; height: 300px;">
-                        <canvas id="efficiencyChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="info-section">
-            <h2><i class="material-icons">info</i> System Information</h2>
-            <div class="info-grid">
-                <div class="info-card">
-                    <h3><i class="material-icons">wb_cloudy</i> Weather Conditions</h3>
-                    <div class="weather-info">
-                        <div class="weather-item">
-                            <span class="weather-label">Condition</span>
-                            <span class="weather-value" id="weatherCondition">Sunny</span>
-                        </div>
-                        <div class="weather-item">
-                            <span class="weather-label">Cloud Cover</span>
-                            <span class="weather-value" id="cloudCover">15%</span>
-                        </div>
-                        <div class="weather-item">
-                            <span class="weather-label">UV Index</span>
-                            <span class="weather-value" id="uvIndex">8</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="info-card">
-                    <h3><i class="material-icons">wb_sunny</i> Sun Position</h3>
-                    <div class="sun-info">
-                        <div class="sun-item">
-                            <span class="sun-label">Azimuth</span>
-                            <span class="sun-value" id="sunAzimuth">195°</span>
-                        </div>
-                        <div class="sun-item">
-                            <span class="sun-label">Elevation</span>
-                            <span class="sun-value" id="sunElevation">52°</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="info-card">
-                    <h3><i class="material-icons">schedule</i> System Status</h3>
-                    <div class="status-info">
-                        <div class="status-item">
-                            <span class="status-label">Uptime</span>
-                            <span class="status-value" id="systemUptime">2d 14h 23m</span>
-                        </div>
-                        <div class="status-item">
-                            <span class="status-label">Energy Today</span>
-                            <span class="status-value" id="energyToday">4.2 kWh</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="info-card">
-                    <h3><i class="material-icons">notifications</i> Recent Alerts</h3>
-                    <div class="alerts-container" id="alertsContainer">
-                        <div class="alert-item info">
-                            <i class="material-icons">info</i>
-                            <div class="alert-content">
-                                <span class="alert-message">System performing optimally</span>
-                                <span class="alert-time">2025-08-18 19:45:00</span>
-                            </div>
-                        </div>
-                        <div class="alert-item warning">
-                            <i class="material-icons">warning</i>
-                            <div class="alert-content">
-                                <span class="alert-message">Light cloud cover detected</span>
-                                <span class="alert-time">2025-08-18 18:30:00</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-icon" id="themeBtn" aria-label="Toggle theme" title="Toggle light/dark theme">
+          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script src="app.js"></script>
+  <main class="dashboard console-shell">
+    <!-- Sticky Left Sidebar: Operator Controls -->
+    <aside class="console-sidebar" aria-label="Control panel">
+      <article class="card control-card">
+        <div class="card-head">
+          <h2 class="card-title">Control Panel</h2>
+        </div>
+
+        <div class="notice-bar" id="serialNotice" data-tone="warn">Browser Serial: Connect Arduino for live USB</div>
+
+        <div class="ctrl-section">
+          <span class="ctrl-label">Data Source</span>
+          <div class="ctrl-grid-2">
+            <button type="button" class="btn" id="demoBtn" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+              <span id="demoBtnText">Start Demo</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="connectBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22v-5"></path>
+                <path d="M9 8V2"></path>
+                <path d="M15 8V2"></path>
+                <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>
+              </svg>
+              <span id="connectBtnText">Connect USB</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <span class="ctrl-label">Temperature Unit</span>
+          <div class="segmented full" role="group" aria-label="Temperature unit">
+            <button type="button" class="seg-btn" id="unitCBtn" aria-pressed="true">°C</button>
+            <button type="button" class="seg-btn" id="unitFBtn" aria-pressed="false">°F</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <label class="ctrl-label" for="intervalSelect">Sampling Interval</label>
+          <select class="select-input" id="intervalSelect">
+            <option value="500">500 ms (firmware default)</option>
+            <option value="1000" selected>1 second</option>
+            <option value="2000">2 seconds</option>
+            <option value="5000">5 seconds</option>
+          </select>
+          <span class="ctrl-hint">Controls Demo stream rate (USB fixed at 500 ms)</span>
+        </div>
+
+        <div class="ctrl-section">
+          <span class="ctrl-label">Tracking Mode</span>
+          <div class="segmented full" role="group" aria-label="Tracking mode">
+            <button type="button" class="seg-btn seg-sans" id="autoModeBtn" aria-pressed="true">Automatic</button>
+            <button type="button" class="seg-btn seg-sans" id="manualModeBtn" aria-pressed="false">Manual</button>
+          </div>
+          <div class="slider-wrap" id="manualSliders" data-disabled="true">
+            <div class="slider-top"><span>Azimuth (D9, 20–160°)</span><span class="mono" id="azSliderVal">90°</span></div>
+            <input class="slider" type="range" id="azSlider" min="20" max="160" value="90">
+            <div class="slider-top" style="margin-top: 4px;"><span>Elevation (D10, 30–150°)</span><span class="mono" id="elSliderVal">90°</span></div>
+            <input class="slider" type="range" id="elSlider" min="30" max="150" value="90">
+          </div>
+        </div>
+
+        <div class="ctrl-section sim-controls" id="simControls" hidden>
+          <span class="ctrl-label">Demo Sun Position</span>
+          <div class="slider-wrap">
+            <div class="slider-top"><span>Sun Azimuth (20–160°)</span><span class="mono" id="sunAzVal">128°</span></div>
+            <input class="slider" type="range" id="sunAzSlider" min="20" max="160" value="128">
+            <div class="slider-top" style="margin-top: 4px;"><span>Sun Elevation (30–150°)</span><span class="mono" id="sunElVal">64°</span></div>
+            <input class="slider" type="range" id="sunElSlider" min="30" max="150" value="64">
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <span class="ctrl-label">Actions</span>
+          <div class="ctrl-grid-2">
+            <button type="button" class="btn" id="startBtn" disabled>Start</button>
+            <button type="button" class="btn btn-danger" id="stopBtn">Stop</button>
+          </div>
+          <div class="ctrl-grid-2">
+            <button type="button" class="btn" id="centerBtn">Center (90°)</button>
+            <button type="button" class="btn" id="thresholdsBtn">Thresholds</button>
+          </div>
+          <div class="ctrl-grid-2">
+            <button type="button" class="btn" id="pauseBtn">Pause</button>
+            <button type="button" class="btn" id="guideBtn">Hardware Info</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <span class="ctrl-label">Session &amp; Export</span>
+          <div class="ctrl-grid-2">
+            <button type="button" class="btn" id="sidebarClearHistoryBtn">Clear History</button>
+            <button type="button" class="btn btn-danger" id="resetAllBtn">Reset Data</button>
+          </div>
+          <div class="ctrl-grid-2">
+            <button type="button" class="btn" id="exportJsonBtn">Export JSON</button>
+            <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
+          </div>
+        </div>
+      </article>
+    </aside>
+
+    <!-- Right Main Canvas: Live Telemetry -->
+    <div class="console-main">
+      <!-- Row 1: 3 Primary Hero KPI Cards -->
+      <section class="kpi-row" aria-label="Primary telemetry metrics">
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-name" id="kpiPowerLabel">Power Output (Est.)</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-num" id="kpiPower">0.0</span>
+            <span class="kpi-unit">W</span>
+          </div>
+          <div class="kpi-foot">
+            <span class="status-label" id="powerStatus" data-tone="info">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="powerStatusText">IDLE</span>
+            </span>
+            <span class="mono" id="kpiPowerPeak">Peak 0.0 W (Est.)</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-name" id="kpiEffLabel">Light Index (Est.)</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0"></path>
+                <path d="m9 15 6-6"></path>
+                <path d="M9.5 9.5h.01"></path>
+                <path d="M14.5 14.5h.01"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-num" id="kpiEfficiency">0</span>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="kpi-foot">
+            <span class="status-label" id="effStatus" data-tone="info">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="effStatusText">IDLE</span>
+            </span>
+            <span class="mono" id="kpiEffDelta">vs fixed model +0%</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-name">Panel Azimuth</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-num" id="kpiAzimuth">90</span>
+            <span class="kpi-unit">°</span>
+          </div>
+          <div class="kpi-foot">
+            <span class="status-label" id="trackStatus" data-tone="info">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="trackStatusText">IDLE</span>
+            </span>
+            <span class="mono" id="kpiElevationNote">EL 90°</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 2: 3 Secondary Metric Strip Cards -->
+      <section class="strip-row" aria-label="Secondary calculated readings">
+        <div class="card strip-card">
+          <div class="strip-left">
+            <span class="strip-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="16" height="10" x="2" y="7" rx="2"></rect>
+                <line x1="22" x2="22" y1="11" y2="13"></line>
+              </svg>
+            </span>
+            <span class="strip-label">Voltage / Current</span>
+          </div>
+          <span class="strip-val" id="stripElectrical">No V/I sensor (LDR est.)</span>
+        </div>
+
+        <div class="card strip-card">
+          <div class="strip-left">
+            <span class="strip-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path><path d="M12 20v2"></path>
+                <path d="M2 12h2"></path><path d="M20 12h2"></path>
+              </svg>
+            </span>
+            <span class="strip-label">Ambient Temp</span>
+          </div>
+          <span class="strip-val" id="stripTemp">-- °C (no DHT)</span>
+        </div>
+
+        <div class="card strip-card">
+          <div class="strip-left">
+            <span class="strip-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21 16-4 4-4-4"></path>
+                <path d="M17 20V4"></path>
+                <path d="m3 8 4-4 4 4"></path>
+                <path d="M7 4v16"></path>
+              </svg>
+            </span>
+            <span class="strip-label">Axis Diff (H / V)</span>
+          </div>
+          <span class="strip-val" id="stripDiff">H 0 · V 0</span>
+        </div>
+      </section>
+
+      <!-- Row 3: Full-Width Historical Telemetry Chart -->
+      <article class="card telemetry-card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <h2 class="card-title">Historical Telemetry</h2>
+            <span class="card-subtitle" id="chartSubtitle">Power Output &amp; Solar Tracking Series</span>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Chart timeframe">
+            <button type="button" class="seg-btn" data-range="30" aria-pressed="false">30s</button>
+            <button type="button" class="seg-btn" data-range="60" aria-pressed="false">1m</button>
+            <button type="button" class="seg-btn" data-range="300" aria-pressed="true">5m</button>
+            <button type="button" class="seg-btn" data-range="900" aria-pressed="false">15m</button>
+            <button type="button" class="seg-btn" data-range="all" aria-pressed="false">All</button>
+          </div>
+        </div>
+
+        <div class="chart-stats-bar">
+          <div class="stat-cell">
+            <span class="stat-key" id="statPowerKey">Power Avg (Est.)</span>
+            <span class="stat-val" id="statPowerAvg">0.0 W</span>
+            <span class="stat-sub" id="statPowerRange">Min 0.0 / Max 0.0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-key" id="statEffKey">Light Avg (Est.)</span>
+            <span class="stat-val" id="statEffAvg">0 %</span>
+            <span class="stat-sub" id="statEffRange">Min 0 / Max 0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-key">Avg LDR</span>
+            <span class="stat-val" id="statLdrAvg">0 ADC</span>
+            <span class="stat-sub" id="statLdrRange">Min 0 / Max 0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-key">Samples</span>
+            <span class="stat-val" id="statSamples">0</span>
+            <span class="stat-sub" id="statWindow">Rolling buffer</span>
+          </div>
+        </div>
+
+        <div class="chart-toolbar">
+          <div class="segmented segmented-wrap" role="group" aria-label="Telemetry series">
+            <button type="button" class="seg-btn seg-sans" data-metric="power" aria-pressed="true">Est. Power (W)</button>
+            <button type="button" class="seg-btn seg-sans" data-metric="compare" aria-pressed="false">vs Fixed Model</button>
+            <button type="button" class="seg-btn seg-sans" data-metric="efficiency" aria-pressed="false">Light Index (%)</button>
+            <button type="button" class="seg-btn seg-sans" data-metric="angles" aria-pressed="false">Angles (°)</button>
+            <button type="button" class="seg-btn seg-sans" data-metric="ldr" aria-pressed="false">LDR A0–A3</button>
+            <button type="button" class="seg-btn seg-sans" data-metric="error" aria-pressed="false">Axis Error</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearHistoryBtn">Clear Chart</button>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="telemetryChart"></canvas>
+          <div class="chart-empty" id="chartEmpty">No telemetry samples yet. Start Demo or connect an Arduino via USB Serial.</div>
+        </div>
+      </article>
+
+      <!-- Row 4: Device Info + LDR Quadrant & Compass -->
+      <section class="split-grid" aria-label="Device status and orientation">
+        <article class="card device-card">
+          <div class="card-head">
+            <h2 class="card-title">Device Information</h2>
+            <span class="mono" style="font-size: 11px; color: var(--text-muted);" id="deviceNodeLabel">ARDUINO_UNO (offline)</span>
+          </div>
+
+          <table class="info-table">
+            <tbody>
+              <tr>
+                <th>Model / Health</th>
+                <td id="devHealth" style="color: var(--status-danger);">OFFLINE</td>
+              </tr>
+              <tr>
+                <th>Device ID</th>
+                <td>ARDUINO-UNO-01</td>
+              </tr>
+              <tr>
+                <th>Firmware</th>
+                <td>v2.3_dual_axis</td>
+              </tr>
+              <tr>
+                <th>Last Update</th>
+                <td id="devLastUpdate">Never</td>
+              </tr>
+              <tr>
+                <th>Tracking Signal</th>
+                <td>
+                  <span class="meter-inline">
+                    <span class="mini-track"><span class="mini-fill" id="effBarFill"></span></span>
+                    <span id="devEffInline">0%</span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th>Avg Irradiance</th>
+                <td>
+                  <span class="meter-inline">
+                    <span class="mini-track"><span class="mini-fill cyan" id="ldrBarFill"></span></span>
+                    <span id="devLdrInline">0</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card orientation-card">
+          <div class="card-head">
+            <h2 class="card-title">LDR Quadrant &amp; Orientation</h2>
+            <span class="mono" style="font-size: 11px; color: var(--text-muted);">A0–A3 · Dual Axis</span>
+          </div>
+
+          <div class="ldr-grid">
+            <div class="ldr-item">
+              <div class="ldr-row"><span class="ldr-lbl">Top-Left</span><span class="ldr-val" id="ldrTL">0</span></div>
+              <div class="ldr-track"><div class="ldr-fill" id="fillTL"></div></div>
+            </div>
+            <div class="ldr-item">
+              <div class="ldr-row"><span class="ldr-lbl">Top-Right</span><span class="ldr-val" id="ldrTR">0</span></div>
+              <div class="ldr-track"><div class="ldr-fill" id="fillTR"></div></div>
+            </div>
+            <div class="ldr-item">
+              <div class="ldr-row"><span class="ldr-lbl">Bottom-Left</span><span class="ldr-val" id="ldrBL">0</span></div>
+              <div class="ldr-track"><div class="ldr-fill" id="fillBL"></div></div>
+            </div>
+            <div class="ldr-item">
+              <div class="ldr-row"><span class="ldr-lbl">Bottom-Right</span><span class="ldr-val" id="ldrBR">0</span></div>
+              <div class="ldr-track"><div class="ldr-fill" id="fillBR"></div></div>
+            </div>
+          </div>
+
+          <div class="compass-block">
+            <svg class="compass-svg" viewBox="0 0 320 120" role="img" aria-label="Dual-axis azimuth and elevation gauge">
+              <!-- Azimuth Compass -->
+              <g transform="translate(92, 94)">
+                <path d="M -68 0 A 68 68 0 0 1 68 0" fill="none" stroke="var(--border-strong)" stroke-width="1.25"></path>
+                <line x1="-74" y1="0" x2="74" y2="0" stroke="var(--border)" stroke-width="1"></line>
+                <line x1="0" y1="0" x2="0" y2="-70" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"></line>
+                <g id="svgSun" opacity="0" style="transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms;">
+                  <circle cx="0" cy="-68" r="5" fill="var(--status-warn)" fill-opacity="0.28" stroke="var(--status-warn)" stroke-width="1.5"></circle>
+                </g>
+                <g id="svgAzimuth" style="transform: rotate(0deg); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);">
+                  <line x1="0" y1="0" x2="0" y2="-56" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"></line>
+                  <rect x="-18" y="-36" width="36" height="7" rx="1.5" fill="var(--bg-card-elevated)" stroke="var(--text-primary)" stroke-width="1.2"></rect>
+                </g>
+                <circle cx="0" cy="0" r="3.5" fill="var(--text-primary)"></circle>
+                <text x="0" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--text-secondary)" text-anchor="middle" id="svgAzLabel">AZ 90°</text>
+              </g>
+
+              <!-- Elevation Gauge -->
+              <g transform="translate(236, 94)">
+                <path d="M -52 0 A 52 52 0 0 1 52 0" fill="none" stroke="var(--border-strong)" stroke-width="1.25"></path>
+                <line x1="-58" y1="0" x2="58" y2="0" stroke="var(--border)" stroke-width="1"></line>
+                <line x1="0" y1="0" x2="0" y2="-18" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"></line>
+                <g id="svgElevation" style="transform: translate(0px, -18px) rotate(0deg); transform-origin: 0px 0px; transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);">
+                  <line x1="-26" y1="0" x2="26" y2="0" stroke="var(--status-warn)" stroke-width="3" stroke-linecap="round"></line>
+                </g>
+                <circle cx="0" cy="-18" r="3" fill="var(--text-primary)"></circle>
+                <text x="0" y="18" font-family="var(--font-mono)" font-size="10.5" fill="var(--text-secondary)" text-anchor="middle" id="svgElLabel">EL 90°</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 5: Alerts & Collapsible Serial Monitor -->
+      <section class="split-grid split-top" aria-label="Alerts and serial monitor">
+        <article class="card alerts-card">
+          <div class="card-head">
+            <h2 class="card-title">Recent Alerts</h2>
+            <button type="button" class="btn btn-sm" id="clearAlertsBtn">Clear All</button>
+          </div>
+          <div class="alerts-list" id="alertsList" aria-live="polite">
+            <div class="alerts-empty" id="alertsEmpty">No alerts recorded in this session.</div>
+          </div>
+        </article>
+
+        <article class="card serial-card">
+          <div class="card-head" style="margin-bottom: 0;">
+            <div class="card-title-group">
+              <h2 class="card-title">Serial Monitor</h2>
+              <span class="card-subtitle">Raw TX/RX stream and manual Arduino command input</span>
+            </div>
+            <div class="serial-head-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="clearSerialBtn" hidden>Clear</button>
+              <button type="button" class="btn btn-sm" id="toggleSerialBtn" aria-expanded="false">Expand</button>
+            </div>
+          </div>
+          <div class="serial-body" id="serialBody" hidden>
+            <div class="serial-log" id="serialLog" aria-live="off">
+              <div class="serial-empty" id="serialEmpty">Waiting for TX/RX frames...</div>
+            </div>
+            <form class="serial-form" id="serialForm">
+              <input class="text-input serial-input" id="serialInput" type="text" placeholder="Send command (e.g. AUTO, H120, TOL30, CENTER)" autocomplete="off">
+              <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </form>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Thresholds Modal -->
+  <div class="modal-backdrop" id="thresholdsModal" role="dialog" aria-modal="true" aria-labelledby="threshTitle" hidden>
+    <div class="modal-card">
+      <h2 class="modal-title" id="threshTitle">Alert Thresholds &amp; Deadband</h2>
+      <div class="modal-body">
+        <p>Configure client-side alert thresholds matching your Arduino calibration values in <code>solar-tracker.ino</code>.</p>
+        <div class="modal-field">
+          <label for="deadbandInput">Deadband Tolerance (ADC counts)</label>
+          <input class="text-input" id="deadbandInput" type="number" min="5" max="100" value="25">
+        </div>
+        <div class="modal-field">
+          <label for="lowEffInput">Low Light Index Warning (%)</label>
+          <input class="text-input" id="lowEffInput" type="number" min="10" max="90" value="40">
+        </div>
+        <div class="modal-field">
+          <label for="highTempInput">High Temperature Alert (°C)</label>
+          <input class="text-input" id="highTempInput" type="number" min="20" max="80" value="45">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="threshCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="threshSaveBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hardware Reference Modal -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+    <div class="modal-card hw-modal">
+      <div class="hw-head">
+        <h2 class="modal-title" id="guideTitle">Hardware Reference — Arduino UNO / Nano</h2>
+        <button type="button" class="hw-close" id="guideCloseXBtn" aria-label="Close hardware reference">&times;</button>
+      </div>
+
+      <div class="hw-body">
+        <div class="hw-grid">
+          <div class="hw-tile">
+            <span class="hw-k">Firmware Target</span>
+            <span class="hw-v">v2.3_dual_axis (solar-tracker.ino)</span>
+          </div>
+          <div class="hw-tile">
+            <span class="hw-k">LDR Quadrant Pins</span>
+            <span class="hw-v">A0 TL · A1 TR · A2 BL · A3 BR</span>
+          </div>
+          <div class="hw-tile">
+            <span class="hw-k">Servos (Ext. 5 V ≥ 2–3 A)</span>
+            <span class="hw-v">D9 Az (20–160°) · D10 El (30–150°)</span>
+          </div>
+          <div class="hw-tile">
+            <span class="hw-k">16×2 Parallel LCD</span>
+            <span class="hw-v">D12 RS · D11 E · D5–D2 (4-bit)</span>
+          </div>
+          <div class="hw-tile">
+            <span class="hw-k">E-Stop / Status LED</span>
+            <span class="hw-v">D8 (INPUT_PULLUP) · D13 LED</span>
+          </div>
+          <div class="hw-tile">
+            <span class="hw-k">USB Serial</span>
+            <span class="hw-v">9600 baud, newline JSON</span>
+          </div>
+        </div>
+
+        <hr class="hw-divider">
+
+        <div class="hw-section">
+          <span class="hw-section-title">Serial Commands</span>
+          <div class="hw-pre">
+            <div class="hw-cmd-row"><span>AUTO</span><span>Enable automatic LDR tracking</span></div>
+            <div class="hw-cmd-row"><span>MANUAL</span><span>Switch to manual servo mode</span></div>
+            <div class="hw-cmd-row"><span>H&lt;20-160&gt;</span><span>Set horizontal servo angle (manual)</span></div>
+            <div class="hw-cmd-row"><span>V&lt;30-150&gt;</span><span>Set vertical servo angle (manual)</span></div>
+            <div class="hw-cmd-row"><span>TOL&lt;5-100&gt;</span><span>Update deadband tolerance live</span></div>
+            <div class="hw-cmd-row"><span>CENTER</span><span>Move servos to 90° / 90°</span></div>
+            <div class="hw-cmd-row"><span>STOP / START</span><span>Halt or resume all motion</span></div>
+          </div>
+        </div>
+
+        <div class="hw-section">
+          <span class="hw-section-title">Sample Telemetry Payload</span>
+          <div class="hw-pre hw-payload">{"hPos":90,"vPos":90,"ldr_tl":512,"ldr_tr":508,"ldr_bl":495,"ldr_br":501,"tol":25,"active":true,"stopped":false,"tracking":false,"manual":false,"temp":0}</div>
+        </div>
+
+        <div class="hw-section">
+          <span class="hw-section-title">Power &amp; Sensor Notes</span>
+          <div class="hw-note">Keep the external <strong>5 V (≥2–3 A)</strong> servo supply isolated from the Arduino 5 V pin (common GND only). Voltage/current (INA219), DHT11, and rain sensors are optional and disabled by default — displayed power &amp; light index are uncalibrated LDR estimates.</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="guideCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+{
+  "name": "automated-solar-tracking-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web dashboard for an Arduino-based dual-axis automated solar tracking system using Web Serial API and Chart.js.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check dashboard/js/serial.js && node --check dashboard/js/simulator.js && node --check dashboard/js/charts.js && node --check dashboard/js/visualizer.js && node --check dashboard/js/ui.js && node --check dashboard/js/app.js",
+    "lint": "node --check server.js && node --check dashboard/js/serial.js && node --check dashboard/js/simulator.js && node --check dashboard/js/charts.js && node --check dashboard/js/visualizer.js && node --check dashboard/js/ui.js && node --check dashboard/js/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

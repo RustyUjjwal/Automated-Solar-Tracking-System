@@ -1,52 +1,78 @@
 {
   "id": "Automated-Solar-Tracking-System",
   "title": "Automated Solar Tracking System",
-  "category": "Embedded & IoT",
-  "status": "Hardware Tested",
+  "category": "Embedded Systems",
+  "status": "Prototype (USB Web Serial)",
   "year": "2025",
   "context": "Embedded Systems Build",
   "organization": "Personal Hardware Lab",
   "featured": false,
-  "repoUrl": "https://github.com/RustyUjjwal/Automated-Solar-Tracking-System",
-  "image": "../figures/cover.jpg",
-  "imageAlt": "Dual-axis automated solar tracking prototype with a compact monocrystalline solar panel mounted on brushed aluminum brackets, two servo motors, four corner LDR sensor tubes, and an Arduino enclosure in sunlight",
+  "repoUrl": "https://github.com/RustyUjjwal/iot-automated-solar-tracking",
+  "image": "../figures/deviceworking.webp",
+  "imageAlt": "Dual-axis automated solar tracking mechanical diagram showing pan-tilt servo axes, 4-quadrant LDR shadow baffle, and 90/45 degree night rest orientation",
   "gallery": [
     {
-      "src": "../figures/cover.jpg",
-      "alt": "Dual-axis automated solar tracking prototype with monocrystalline solar panel, brushed aluminum brackets, servo motors, and LDR sensor tubes in sunlight",
-      "label": "Full Prototype",
-      "caption": "Dual-axis solar tracking assembly oriented toward peak irradiance with corner LDR shadow baffles and pan-tilt servo mounts."
+      "src": "../figures/deviceworking.webp",
+      "alt": "Dual-axis automated solar tracking mechanical diagram showing pan-tilt axes and 4-quadrant LDR shadow baffle",
+      "label": "Mechanics & Tracking",
+      "caption": "Dual-axis pan-tilt servo geometry (20–160° azimuth, 30–150° elevation), 4-quadrant LDR shadow baffle, and 90°/45° night rest position."
     },
     {
-      "src": "../figures/ldr_detail.jpg",
-      "alt": "Close-up macro photo of four cylindrical shadow-baffle tubes housing GL5539 LDR photoresistors on a brushed aluminum quadrant bracket above an MG995 servo",
-      "label": "LDR Sensor Head",
-      "caption": "Close-up of the four-quadrant GL5539 LDR sensor head with cross-divider baffles rejecting stray off-axis glare above the MG995 servo."
+      "src": "../figures/connectiondia.webp",
+      "alt": "Electrical connection diagram and wiring schematic for Arduino UNO R3 dual-axis solar tracker with isolated external 5 V servo PSU and parallel 16x2 LCD",
+      "label": "Wiring Schematic",
+      "caption": "Complete wiring schematic showing isolated external 5 V (≥2–3 A) servo supply with common ground, 4× 10 kΩ LDR dividers, D8 E-stop, and 16×2 parallel HD44780 LCD with 10 kΩ contrast potentiometer."
     },
     {
-      "src": "../figures/bench_wiring.jpg",
-      "alt": "Overhead workbench photo of Arduino UNO R3 wired to pan and tilt servo motors and four 10kOhm LDR voltage divider pairs on green perfboard with multimeter reading 4.89 V",
-      "label": "Arduino Wiring",
-      "caption": "Bench checkout verifying the 4.89 V rail, ATmega328P PWM control lines to Pan/Tilt servos, and 4× 10 kΩ LDR divider perfboard."
+      "src": "../figures/workflow.webp",
+      "alt": "End-to-end system architecture diagram showing edge hardware, USB Web Serial, demo simulator, Express host, browser controller, and operator dashboard",
+      "label": "System Architecture",
+      "caption": "End-to-end telemetry pipeline from Arduino UNO/Nano (solar-tracker.ino v2.3) through Web Serial or Demo Simulator to the classic operator console dashboard."
+    },
+    {
+      "src": "../figures/flowchart.webp",
+      "alt": "Firmware control loop and safety state machine flowchart showing E-stop, STOP/START lock, night hysteresis, and non-blocking cooldown",
+      "label": "Firmware Flowchart",
+      "caption": "Control loop covering D8 E-stop, software STOP/START locking, <50/>80 ADC night hysteresis, TOL deadband, and 5 s non-blocking cooldown."
+    },
+    {
+      "src": "../figures/codeworking.webp",
+      "alt": "USB Web Serial protocol and serial command reference diagram at 9600 baud",
+      "label": "Serial Protocol",
+      "caption": "9600 baud newline-terminated JSON telemetry packets and command reference (AUTO, MANUAL, H/V, TOL, CENTER, STOP, START)."
+    },
+    {
+      "src": "../figures/unopinlayout.webp",
+      "alt": "Arduino UNO R3 ATmega328P pinout diagram with digital, PWM, analog, SPI, I2C, and ICSP reference",
+      "label": "UNO R3 Pinout",
+      "caption": "Arduino UNO R3 (ATmega328P) pinout reference for LDR inputs (A0–A3), servo PWM (D9/D10), E-stop (D8), and parallel LCD pins."
+    },
+    {
+      "src": "../figures/nanopinlayout.webp",
+      "alt": "Arduino Nano ATmega328P pinout diagram with digital, PWM, analog, SPI, I2C, and ICSP reference",
+      "label": "Nano Pinout",
+      "caption": "Arduino Nano (ATmega328P) pinout reference for compact dual-axis controller builds."
     }
   ],
-  "summary": "Designed and built an Arduino-based dual-axis solar tracker using four corner LDR sensors and servo actuators to keep a photovoltaic panel aligned with peak irradiance throughout the day.",
-  "challenge": "Static solar panels lose significant energy capture as solar azimuth and elevation shift across the day, while overly sensitive sensor loops cause servo jitter and wasted power.",
-  "architecture": "Paired four GL5539 LDR photoresistors in 10 kΩ voltage dividers arranged in quadrants with an Arduino (ATmega328P) reading differential east-west and north-south light error. Added deadband thresholds before driving dual MG995/SG90 servo axes to lock alignment smoothly.",
-  "validation": "Bench and outdoor testing demonstrated over 25% higher energy capture compared to a fixed static panel, with published single-axis and dual-axis schematics, BOM, and code.",
-  "outcome": "Built working prototype and published complete component list, wiring guide, and dual-axis tracking firmware on GitHub.",
+  "summary": "Designed and built an Arduino-based dual-axis solar tracker using four corner LDR sensors, live deadband tolerance, night hysteresis, parallel 16×2 LCD readout, and a classic operator console Web Serial dashboard.",
+  "challenge": "Static solar panels lose irradiance alignment as solar azimuth and elevation shift across the day, while overly sensitive sensor loops cause servo jitter and wasted actuator energy.",
+  "architecture": "Paired four GL5539 LDR photoresistors in 10 kΩ voltage dividers arranged in quadrants with an Arduino (ATmega328P) reading differential east-west and north-south light error. Uses adjustable deadband (TOL command), dual-threshold night hysteresis (sleep <50 / wake >80), non-blocking 5 s cooldown timers, an isolated external 5 V (≥2–3 A) servo supply with common ground, and a 4-bit parallel 16×2 HD44780 LCD with a 10 kΩ contrast potentiometer.",
+  "validation": "Verified servo actuation limits (20–160° azimuth, 30–150° elevation), live deadband commands, software STOP/START locking, and USB Web Serial telemetry on the bench. Full-day side-by-side outdoor energy-gain measurements require adding a calibrated voltage/current sensor (such as an INA219) and are not yet recorded in this repository.",
+  "outcome": "Published dual-axis and single-axis firmware (solar-tracker.ino v2.3), BOM, isolated external servo power wiring schematic, verified board pinouts, architecture diagrams, and an idle-on-launch classic operator console Web Serial dashboard.",
   "specs": [
     { "label": "Controller", "value": "Arduino UNO / Nano (ATmega328P)" },
-    { "label": "Actuators", "value": "Dual Servo Axes (MG995 / SG90)" },
+    { "label": "Actuators", "value": "Dual Servo Axes (MG995 / SG90, ext. 5 V PSU)" },
     { "label": "Sensing Array", "value": "4× GL5539 LDR + 10 kΩ Dividers" },
-    { "label": "Captured Gain", "value": "> 25% vs Fixed Static Panel" },
-    { "label": "Control Loop", "value": "Differential Quadrant + Deadband" },
-    { "label": "Optional Add-ons", "value": "16×2 I²C LCD · DHT11 · Rain Sensor" }
+    { "label": "Display", "value": "16×2 Parallel HD44780 LCD (4-bit)" },
+    { "label": "Telemetry", "value": "USB Web Serial (9600 baud, JSON lines)" },
+    { "label": "Energy Gain Data", "value": "Unmeasured (add INA219 for logged Wh)" },
+    { "label": "Control Loop", "value": "Differential Quadrant + Live Deadband (TOL)" },
+    { "label": "Planned Upgrades", "value": "INA219 · DHT11 · Rain Sensor · ESP32 Wi-Fi" }
   ],
-  "tools": ["Arduino", "C / C++", "Servo Control", "Embedded Systems"],
-  "standards": ["Single & Dual-Axis Docs", "Open Hardware BOM"],
+  "tools": ["Arduino", "C / C++", "Servo Control", "Web Serial API", "Embedded Systems"],
+  "standards": ["Single & Dual-Axis Firmware", "Open Hardware BOM"],
   "blockDiagram": {
-    "stackupNote": "Dual-Axis Control Loop · 4× LDR Quadrant Sensing · 2-Axis Servo Drive",
+    "stackupNote": "Dual-Axis Control Loop · 4× LDR Quadrant Sensing · External 5 V Servo Supply · USB Web Serial",
     "nodes": [
       {
         "id": "ldr",
@@ -60,55 +86,55 @@
         "detail": "Four corner light-dependent resistors separated by shadow fins produce differential analog voltages proportional to solar offset."
       },
       {
-        "id": "pv",
-        "label": "PV Solar Panel (10–20 W)",
-        "sublabel": "Energy Harvest Load",
+        "id": "psu",
+        "label": "External 5 V PSU (≥2–3 A)",
+        "sublabel": "Isolated Rail + Common GND",
         "domain": "power",
         "x": 40,
         "y": 265,
         "w": 220,
         "h": 92,
-        "detail": "Monocrystalline panel oriented perpendicular to incident sunlight by the pan-tilt aluminum bracket."
+        "detail": "Dedicated regulated 5 V power supply feeding high-current servos separately from the Arduino 5 V rail, sharing only a common ground."
       },
       {
         "id": "mcu",
         "label": "Arduino ATmega328P",
-        "sublabel": "ADC Diff + Deadband PID",
+        "sublabel": "ADC Diff + Deadband + Hysteresis",
         "domain": "digital",
         "x": 375,
         "y": 165,
         "w": 225,
         "h": 96,
-        "detail": "Samples four analog channels, rejects cloud flicker with a deadband threshold, and computes azimuth/elevation PWM commands."
+        "detail": "Samples four analog channels, applies live TOL deadband and dusk/dawn hysteresis, enforces limits, and streams JSON over USB Serial."
       },
       {
         "id": "servo",
         "label": "Dual Servo Actuators",
-        "sublabel": "MG995 Azimuth & Tilt",
+        "sublabel": "MG995 Az (20–160°) & El (30–150°)",
         "domain": "power",
         "x": 705,
         "y": 65,
         "w": 245,
         "h": 92,
-        "detail": "High-torque metal-gear servos driving the brushed aluminum bracket smoothly across daily sun angles."
+        "detail": "High-torque metal-gear servos driving the pan-tilt mount within mechanical angle limits."
       },
       {
         "id": "ui",
-        "label": "I²C LCD & Env Sensors",
-        "sublabel": "Angle · DHT11 · Rain",
+        "label": "16×2 Parallel LCD & USB",
+        "sublabel": "HD44780 + Operator Console",
         "domain": "io",
         "x": 705,
         "y": 265,
         "w": 245,
         "h": 92,
-        "detail": "Optional 16×2 I²C status display paired with ambient temperature/humidity and rain stow protection."
+        "detail": "4-bit parallel LCD status display (D12, D11, D5–D2) paired with an idle-on-launch classic operator console Web Serial dashboard (9600 baud)."
       }
     ],
     "edges": [
       { "from": "ldr", "to": "mcu", "label": "A0–A3 Analog", "kind": "signal" },
-      { "from": "mcu", "to": "servo", "label": "2× 50 Hz PWM", "kind": "power" },
-      { "from": "mcu", "to": "ui", "label": "I²C + GPIO", "kind": "signal" },
-      { "from": "pv", "to": "mcu", "label": "Panel V/I Monitor", "kind": "power" }
+      { "from": "mcu", "to": "servo", "label": "D9/D10 PWM", "kind": "signal" },
+      { "from": "psu", "to": "servo", "label": "5 V ≥ 2–3 A", "kind": "power" },
+      { "from": "mcu", "to": "ui", "label": "GPIO + USB Serial", "kind": "signal" }
     ]
   },
   "stackup": {
@@ -121,7 +147,7 @@
         "kind": "copper",
         "material": "1 oz Copper",
         "thickness": "0.035 mm",
-        "role": "LDR divider taps, ATmega328P headers & I²C pull-ups"
+        "role": "LDR divider taps, ATmega328P headers & parallel LCD signals"
       },
       {
         "name": "Core",
@@ -173,11 +199,11 @@
       },
       {
         "designator": "LCD1",
-        "mpn": "1602 I2C LCD",
+        "mpn": "1602 Parallel HD44780 LCD",
         "pkg": "Module",
-        "role": "Optional Telemetry Readout",
+        "role": "4-bit Local Status Readout",
         "qty": 1,
-        "unitInr": 220
+        "unitInr": 180
       }
     ]
   }
